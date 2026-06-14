@@ -120,16 +120,43 @@ int main(int argc, char **argv)
         }
 
     case CMD_READ:
-        /* code */
-        break;
+        switch (crud_target)
+        {
+        case TARGET_BUCKET:
+            break;
+
+        case TARGET_OBJECT:
+            break;
+
+        default:
+            return 1;
+        }
 
     case CMD_UPDATE:
-        /* code */
-        break;
+        switch (crud_target)
+        {
+        case TARGET_BUCKET:
+            break;
+
+        case TARGET_OBJECT:
+            break;
+
+        default:
+            return 1;
+        }
 
     case CMD_DELETE:
-        /* code */
-        break;
+        switch (crud_target)
+        {
+        case TARGET_BUCKET:
+            break;
+
+        case TARGET_OBJECT:
+            break;
+
+        default:
+            return 1;
+        }
 
     default:
         return 1;
