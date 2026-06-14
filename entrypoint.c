@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-
+#include "models.h"
 typedef enum
 {
     CMD_CREATE,
@@ -64,12 +64,6 @@ static void print_usage(const char *program_name)
 
 int main(int argc, char **argv)
 {
-    if (argc != 4)
-    {
-        print_usage(argv[0]);
-        return 1;
-    }
-
     CrudCommand crud_command = parse_crud_command(argv[1]);
     CrudTarget crud_target = parse_crud_target(argv[2]);
 
@@ -87,11 +81,46 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    if (crud_target == TARGET_BUCKET)
+    {
+        if (argc != 4)
+        {
+            print_usage(argv[0]);
+            return 1;
+        }
+    }
+    if (crud_target == TARGET_OBJECT)
+    {
+        if (argc != 6)
+        {
+            print_usage(argv[0]);
+            return 1;
+        }
+    }
+
     switch (crud_command)
     {
     case CMD_CREATE:
-        /* code */
-        break;
+        switch (crud_target)
+        {
+        case TARGET_BUCKET:
+            char *bucket_name = argv[3];
+            Bucket *bucket = malloc(sizeof(Bucket));
+            if (bucket == NULL)
+            {
+                return 1;
+            }
+            bucket->key = bucket_name;
+
+            return create_bucket(bucket);
+
+        case TARGET_OBJECT:
+            // create object object_key
+            break;
+
+        default:
+            return 1;
+        }
 
     case CMD_READ:
         /* code */

@@ -2,20 +2,24 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include <models.h>
+#include "models.h"
 
-int create_object(Object *object)
+char *transport_blob_helper(char *src_path, char *dst_path)
 {
 }
 
-Object *read_object(char *object_id)
+int create_object(Object *object, HashTable *obj_hash)
 {
 }
 
-Object *update_object(char *object_id, Object *new_object)
+Object *read_object(char *object_key, HashTable *obj_hash)
 {
 }
 
-Object *delete_object(char *object_id)
+Object *update_object(char *object_key, Object *new_object, HashTable *obj_hash)
+{
+}
+
+Object *delete_object(char *object_key, HashTable *obj_hash)
 {
 }
