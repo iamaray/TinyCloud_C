@@ -1,2 +1,3 @@
 db/bucket_store.csv
 db/object_store.csv
+blobs/

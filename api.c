@@ -1,22 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "models.h"
-typedef enum
-{
-    CMD_CREATE,
-    CMD_READ,
-    CMD_UPDATE,
-    CMD_DELETE,
-    CMD_UNRECOGNIZED
-} CrudCommand;
-
-typedef enum
-{
-    TARGET_BUCKET,
-    TARGET_OBJECT,
-    TARGET_USER,
-    TARGET_UNRECOGNIZED
-} CrudTarget;
+#include "api.h"
 
 static CrudCommand parse_crud_command(const char *s)
 {
@@ -64,6 +49,10 @@ static void print_usage(const char *program_name)
 
 int main(int argc, char **argv)
 {
+
+    HashTable *bckt_hash = create_hashtable("/db/bucket_store.csv");
+    HashTable *obj_hash = create_hashtable("/db/object_store.csv");
+
     CrudCommand crud_command = parse_crud_command(argv[1]);
     CrudTarget crud_target = parse_crud_target(argv[2]);
 
@@ -112,11 +101,19 @@ int main(int argc, char **argv)
             }
             bucket->key = bucket_name;
 
-            return create_bucket(bucket);
+            return create_bucket(bucket, bckt_hash);
 
         case TARGET_OBJECT:
-            // create object object_key
-            break;
+            char *bucket_key = argv[3];
+            char *obj_key = argv[4];
+            char *file_path = argv[5];
+
+            char *blob_path = transport_blob_helper(file_path, "blobs");
+            Object *obj = malloc(sizeof(Object));
+            obj->blob_path = blob_path;
+            obj->size = get_file_size_helper(blob_path);
+            obj->bucket_key = bucket_key;
+            obj->key = obj_key;
 
         default:
             return 1;

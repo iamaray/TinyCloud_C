@@ -8,6 +8,11 @@ char *transport_blob_helper(char *src_path, char *dst_path)
 {
 }
 
+off_t get_file_size_helper(const char *path)
+{
+    
+}
+
 int create_object(Object *object, HashTable *obj_hash)
 {
 }
