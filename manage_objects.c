@@ -189,7 +189,7 @@ cleanup:
         free(finfo->buff);
         free(finfo->n);
     }
-    return
+    return result;
 }
 
 Object *read_object(char *object_key)
