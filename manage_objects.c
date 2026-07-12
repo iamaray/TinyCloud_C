@@ -2,6 +2,8 @@
 #include <string.h>
 #include <stdlib.h>
 
+#include <sys/stat.h>
+
 #include "models.h"
 
 // TODO
@@ -10,19 +12,43 @@ int check_bucket_key_valid(char *key)
     return 0;
 }
 
-// TODO
 typedef struct FileInfo
 {
     unsigned char *buff;
     size_t n;
 } FileInfo;
 
-FileInfo *read_file_bytes(char *path)
+int check_file_size(char *path, FileInfo *finfo)
 {
-    // gets raw bytes of the file at the specified path
-    // throws error if file does not exist
-    // size is checked before bytes fully read in
-    return;
+    struct stat st;
+    if (stat(path, &st) != 0)
+    {
+        return -1;
+    }
+
+    if ((uint64_t)st.st_size > UINT32_MAX)
+    {
+        return -1;
+    }
+
+    finfo->n = (size_t)(uint64_t)st.st_size;
+    return 0;
+}
+
+int read_file_bytes(FILE *file, FileInfo *finfo)
+{
+    if (finfo->n == NULL)
+    {
+        return -1;
+    }
+    unsigned char *buff[finfo->n];
+    size_t n = fread(buff, 1, sizeof(buff), file);
+    if (finfo->n != n)
+    {
+        return -1;
+    }
+
+    return 0;
 }
 
 // appends [len_key][len_bucket_key][len_bytes][key][bucket_key][bytes] to
@@ -79,6 +105,11 @@ int put_object(Object *object)
 
     // get file info
     char *path = object->path;
+    if (check_file_size(path) != 0)
+    {
+        fprintf(stderr, "file size too large\n");
+        return -1;
+    }
     FileInfo *finfo = read_file_bytes(path);
     if (finfo == NULL)
     {
