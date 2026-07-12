@@ -47,11 +47,15 @@ static void print_usage(const char *program_name)
             program_name);
 }
 
+// static char *read_file_bytes(char *path)
+// {
+// }
+
 int main(int argc, char **argv)
 {
 
-    HashTable *bckt_hash = create_hashtable("/db/bucket_store.csv");
-    HashTable *obj_hash = create_hashtable("/db/object_store.csv");
+    // HashTable *bckt_hash = create_hashtable_from_csv("/db/bucket_store.csv");
+    // HashTable *obj_hash = create_hashtable_from_csv("/db/object_store.csv");
 
     CrudCommand crud_command = parse_crud_command(argv[1]);
     CrudTarget crud_target = parse_crud_target(argv[2]);
@@ -69,6 +73,8 @@ int main(int argc, char **argv)
         print_usage(argv[0]);
         return 1;
     }
+
+    // TODO: consider refactoring to route to CRUD under these arg count checks.
 
     if (crud_target == TARGET_BUCKET)
     {
@@ -101,19 +107,20 @@ int main(int argc, char **argv)
             }
             bucket->key = bucket_name;
 
-            return create_bucket(bucket, bckt_hash);
+            return create_bucket(bucket);
 
         case TARGET_OBJECT:
             char *bucket_key = argv[3];
             char *obj_key = argv[4];
             char *file_path = argv[5];
 
-            char *blob_path = transport_blob_helper(file_path, "blobs");
+            // char *blob_path = transport_blob_helper(file_path, "blobs");
             Object *obj = malloc(sizeof(Object));
-            obj->blob_path = blob_path;
-            obj->size = get_file_size_helper(blob_path);
-            obj->bucket_key = bucket_key;
             obj->key = obj_key;
+            obj->bucket_key = bucket_key;
+
+            // char *bytes = read_file_bytes(file_path);
+            obj->path = file_path;
 
         default:
             return 1;
